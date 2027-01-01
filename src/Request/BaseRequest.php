@@ -41,19 +41,19 @@ abstract class BaseRequest implements Request{
 	}
 
 	/**
-	 * @throws Exception\JsonException if malformed JSON
-	 * @throws Exception\JsonResponseException if unexpected response body shape
+	 * @throws Exception\JsonResponseException if malformed JSON or unexpected response body shape
 	 * @throws Exception\ApiException
 	 * @return array<int|string, mixed>
 	 */
 	protected function parseJsonResponseBody(string $responseBody): array{
-		$data = \Znojil\Vies\Internal\Json::decode($responseBody);
+		try{
+			$data = json_decode($responseBody, true, flags: JSON_THROW_ON_ERROR);
+		}catch(\JsonException $e){
+			throw new Exception\JsonResponseException($e->getMessage(), 0, $responseBody, $e);
+		}
+
 		if(!is_array($data)){
-			throw new Exception\JsonResponseException(
-				'Expected JSON object or array in response body.',
-				0,
-				responseBody: $responseBody
-			);
+			throw new Exception\JsonResponseException('Expected JSON object or array in response body.', 0, $responseBody);
 		}
 
 		// VIES reports business errors with HTTP 200 too

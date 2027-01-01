@@ -127,6 +127,11 @@ final class ClientTest extends \Tester\TestCase{
 				new Vies\Request\CheckVatNumberRequest(Vies\Enum\Country::CzechRepublic, '12345674'),
 				'{"countryCode":"CZ","vatNumber":"12345674","requestDate":"not a date","valid":true}', // invalid date
 				\Exception::class
+			],
+			[
+				new Vies\Tests\Fixtures\TestableBaseRequest,
+				'GB123456789', // exception of the library that does not carry the response
+				Vies\Exception\InvalidArgumentException::class
 			]
 		] as [$request, $body, $previous]){
 			/** @var Vies\Exception\UnexpectedResponseException */
@@ -138,12 +143,17 @@ final class ClientTest extends \Tester\TestCase{
 			Assert::same($body, $e->responseBody);
 		}
 
-		// exceptions of the library are not wrapped
-		Assert::exception(
+		// exceptions that already carry the response are not wrapped
+		/** @var Vies\Exception\JsonResponseException */
+		$e = Assert::exception(
 			fn() => $this->getClient(new Response(body: 'non-JSON'))
 				->send(new Vies\Request\CheckStatusRequest),
-			Vies\Exception\JsonException::class
+			Vies\Exception\JsonResponseException::class,
+			'Syntax error',
+			0
 		);
+		Assert::type(\JsonException::class, $e->getPrevious());
+		Assert::same('non-JSON', $e->responseBody);
 	}
 
 	private function getClient(Response $response): Vies\Client{

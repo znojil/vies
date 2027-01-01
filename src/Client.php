@@ -23,8 +23,7 @@ final class Client{
 	 * @throws Exception\ClientException on 4xx, with ApiException as previous when the body carries an error payload
 	 * @throws Exception\ServerException on 5xx, with ApiException as previous when the body carries an error payload
 	 * @throws Exception\ResponseException on any other non-2xx response
-	 * @throws Exception\JsonException if a successful response body is not valid JSON
-	 * @throws Exception\JsonResponseException if a successful response body is not a JSON object or array
+	 * @throws Exception\JsonResponseException if a successful response body is not valid JSON or not a JSON object or array
 	 * @throws Exception\UnexpectedResponseException if a successful response body does not match the expected shape
 	 */
 	public function send(Http\Request $request): mixed{
@@ -38,14 +37,14 @@ final class Client{
 		if($statusCode < 200 || $statusCode >= 300){
 			$apiException = null;
 			try{
-				$data = Internal\Json::decode($body);
+				$data = json_decode($body, true);
 				if(is_array($data)){
 					Exception\ApiException::throwOnError($data, $statusCode, $body);
 				}
 			}catch(Exception\ApiException $e){
 				$apiException = $e;
 			}catch(\ValueError|\TypeError|\Exception){
-				// unexpected error body (proxy, outage) — keep the raw body message
+				// malformed error payload - keep the raw body message
 			}
 
 			$message = $apiException?->getMessage() ?? "Request failed. Result:\n" . $body;
@@ -59,7 +58,7 @@ final class Client{
 
 		try{
 			return $request->createResponse($response);
-		}catch(Exception\Exception $e){
+		}catch(Exception\ResponseException $e){
 			throw $e;
 		}catch(\ValueError|\TypeError|\Exception $e){
 			throw new Exception\UnexpectedResponseException('Unexpected response: ' . $e->getMessage(), 0, $body, $e);

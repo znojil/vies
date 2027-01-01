@@ -162,9 +162,8 @@ The client throws exceptions to help you identify the issue:
 - `Znojil\Vies\Exception\ClientException`: For HTTP client-side errors (4xx). When the body carries an error payload, `getPrevious()` is an `ApiException`.
 - `Znojil\Vies\Exception\ServerException`: For HTTP server-side errors (5xx). When the body carries an error payload, `getPrevious()` is an `ApiException`.
 - `Znojil\Vies\Exception\ResponseException`: For other unsuccessful HTTP responses. It is the base class of all exceptions that carry an API response, so they all provide `statusCode` and the raw `responseBody`.
-- `Znojil\Vies\Exception\JsonException`: When a response body is not valid JSON.
-- `Znojil\Vies\Exception\JsonResponseException`: When a response body is valid JSON but not an object or array (subtype of `UnexpectedResponseException`).
-- `Znojil\Vies\Exception\UnexpectedResponseException`: When a successful response body does not match the expected shape (e.g. an unknown enum value, a missing or mistyped field). The original error is available as `getPrevious()`.
+- `Znojil\Vies\Exception\JsonResponseException`: When a response body is not valid JSON or not a JSON object or array (subtype of `UnexpectedResponseException`).
+- `Znojil\Vies\Exception\UnexpectedResponseException`: When a successful response body does not match the expected shape (e.g. an unknown enum value, a missing or mistyped field). The original error, if any, is available as `getPrevious()`.
 - `Znojil\Vies\Exception\InvalidArgumentException`: For invalid input (e.g. a VAT number `VatNumber::parse()` cannot handle).
 
 ```php

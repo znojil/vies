@@ -4,9 +4,10 @@ declare(strict_types=1);
 namespace Znojil\Vies\Tests\Fixtures;
 
 use Znojil\Vies\Request\BaseRequest;
+use Znojil\Vies\VatNumber;
 
 /**
- * @extends BaseRequest<null>
+ * @extends BaseRequest<VatNumber>
  */
 final class TestableBaseRequest extends BaseRequest{
 
@@ -31,8 +32,8 @@ final class TestableBaseRequest extends BaseRequest{
 		]);
 	}
 
-	public function createResponse(\Psr\Http\Message\ResponseInterface $httpResponse): null{
-		return null;
+	public function createResponse(\Psr\Http\Message\ResponseInterface $httpResponse): VatNumber{
+		return VatNumber::parse((string) $httpResponse->getBody());
 	}
 
 	public function parseJsonResponseBody(string $responseBody): array{
